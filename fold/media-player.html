@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Media Player</title>
+<style>
+  body { font-family: sans-serif; max-width: 600px; margin: 20px auto; }
+  #now { border: 2px solid #000; padding: 10px; display: flex; gap: 10px; align-items: center; }
+  #tabs { display: flex; border: 2px solid #000; margin: 10px 0; }
+  #tabs button { flex: 1; padding: 12px; border: 0; border-right: 1px solid #000; background: #fff; cursor: pointer; font-size: 18px; }
+  #tabs button:last-child { border-right: 0; }
+  #tabs button.active { background: #222; color: #fff; }
+  #list { border: 2px solid #000; min-height: 200px; padding: 0; margin: 0; list-style: none; }
+  #list li { padding: 10px; cursor: pointer; border-bottom: 1px solid #ccc; }
+  #list li:hover { background: #eee; }
+  #list li.playing { font-weight: bold; background: #ffe9a8; }
+  #playpause { margin-top: 10px; font-size: 20px; padding: 8px 16px; }
+</style>
+</head>
+<body>
+
+<!-- Top bar: track number + name -->
+<div id="now"><strong id="num">-</strong> <span id="name">Pick a song</span></div>
+
+<!-- Number tabs -->
+<div id="tabs"></div>
+
+<!-- Song list for the selected number -->
+<ul id="list"></ul>
+
+<!-- Play / pause -->
+<button id="playpause">▶</button>
+
+<!-- The actual player (hidden controls, we make our own) -->
+<audio id="audio"></audio>
+
+<script>
+  // One list of songs per number. Replace the file paths with your own audio files.
+  const lists = {
+    2003: [ { name: "All Systems Go! - Extended Mix", file: "All Systems GoExtended Mix.mp3" }, { name: "Song B", file: "songs/b.mp3" } ],
+    2004: [ { name: "Song C", file: "songs/c.mp3" }, { name: "Song D", file: "songs/d.mp3" } ],
+    2005: [ { name: "Song E", file: "songs/e.mp3" } ],
+    2006: [ { name: "Song F", file: "songs/f.mp3" } ],
+    2007: [ { name: "Song G", file: "songs/g.mp3" } ],
+    2008: [ { name: "Song H", file: "songs/h.mp3" } ]
+  };
+
+  const audio = document.getElementById("audio");
+  const tabs = document.getElementById("tabs");
+  const list = document.getElementById("list");
+  const btn = document.getElementById("playpause");
+  let currentList = 1;
+
+  // Build the number buttons
+  Object.keys(lists).forEach(n => {
+    const b = document.createElement("button");
+    b.textContent = n;
+    b.onclick = () => showList(n);
+    tabs.appendChild(b);
+  });
+
+  // Show the songs for the chosen number
+  function showList(n) {
+    currentList = n;
+    [...tabs.children].forEach(b => b.classList.toggle("active", b.textContent === String(n)));
+    list.innerHTML = "";
+    lists[n].forEach(song => {
+      const li = document.createElement("li");
+      li.textContent = song.name;
+      li.onclick = () => play(n, song, li);
+      list.appendChild(li);
+    });
+  }
+
+  // Load and play a song
+  function play(n, song, li) {
+    audio.src = song.file;
+    audio.play();
+    document.getElementById("num").textContent = n;
+    document.getElementById("name").textContent = song.name;
+    [...list.children].forEach(x => x.classList.remove("playing"));
+    li.classList.add("playing");
+  }
+
+  // Play / pause toggle
+  btn.onclick = () => {
+    if (!audio.src) return;
+    audio.paused ? audio.play() : audio.pause();
+  };
+  audio.onplay  = () => btn.textContent = "❚❚";
+  audio.onpause = () => btn.textContent = "▶";
+
+  showList(1);
+</script>
+</body>
+</html>
